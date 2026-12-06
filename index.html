@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amer Karim Modern Physics Calculator</title>
+<style>
+:root{--ink:#13212c;--muted:#5b7085;--line:#d8e1e8;--bg:#f5f8fa;--accent:#0b6f9c;--warn:#a3231b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+header{background:var(--ink);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.25rem}
+header p{margin:4px 0 0;color:#b9cddc;font-size:.9rem}
+main{max-width:920px;margin:0 auto;padding:18px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+input{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfdfe;direction:ltr;text-align:left}
+.hint{color:var(--muted);font-size:.82rem;margin:6px 0 0}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+td.num{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+.err{color:var(--warn);font-weight:600}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
+</style>
+<header>
+  <h1>Amer Karim Modern Physics Calculator</h1>
+  <p>الظاهرة الكهروضوئية، طول موجة دي برولي، والتحلل الإشعاعي</p>
+</header>
+<main>
+<section>
+  <h2>1) الفوتون والظاهرة الكهروضوئية</h2>
+  <div class="grid">
+    <div><label for="f">تردد الضوء f (Hz)</label><input id="f" value="8e14"></div>
+    <div><label for="w">دالة الشغل W (eV)</label><input id="w" value="2.28"></div>
+  </div>
+  <p class="hint">مثال: تردد 8×10¹⁴ Hz. دالة شغل الصوديوم ≈ 2.28 eV، الزنك ≈ 4.3 eV.</p>
+  <p style="margin-top:12px"><button onclick="runPhoto()">احسب</button></p>
+  <div id="pout"></div>
+</section>
+
+<section>
+  <h2>2) طاقة الفوتون من الطول الموجي</h2>
+  <div class="grid">
+    <div><label for="lam">الطول الموجي λ (nm)</label><input id="lam" value="500"></div>
+  </div>
+  <p class="hint">الضوء المرئي بين 400 و 700 nm تقريبًا.</p>
+  <p style="margin-top:12px"><button onclick="runPhoton()">احسب الطاقة</button></p>
+  <div id="phout"></div>
+</section>
+
+<section>
+  <h2>3) طول موجة دي برولي</h2>
+  <div class="grid">
+    <div><label for="kind">الجسيم</label>
+      <select id="kind" style="width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfdfe">
+        <option value="e">إلكترون</option>
+        <option value="p">بروتون</option>
+        <option value="c">جسيم بكتلة مخصصة</option>
+      </select>
+    </div>
+    <div><label for="m">الكتلة (kg) — للجسيم المخصص</label><input id="m" value="1e-30"></div>
+    <div><label for="v">السرعة v (m/s)</label><input id="v" value="1e6"></div>
+  </div>
+  <p style="margin-top:12px"><button onclick="runBroglie()">احسب الطول الموجي</button></p>
+  <div id="bout"></div>
+</section>
+
+<section>
+  <h2>4) التحلل الإشعاعي وعمر النصف</h2>
+  <div class="grid">
+    <div><label for="n0">الكمية الابتدائية N0</label><input id="n0" value="1000"></div>
+    <div><label for="t12">عمر النصف T (سنة)</label><input id="t12" value="5"></div>
+    <div><label for="t">الزمن t (سنة)</label><input id="t" value="12"></div>
+  </div>
+  <p style="margin-top:12px"><button onclick="runDecay()">احسب المتبقي</button></p>
+  <div id="dout"></div>
+  <div class="grid" style="margin-top:16px">
+    <div><label for="na">N0 (قياس أول)</label><input id="na" value="800"></div>
+    <div><label for="nb">N المتبقي (قياس ثانٍ)</label><input id="nb" value="100"></div>
+    <div><label for="tt">الزمن بين القياسين (سنة)</label><input id="tt" value="15"></div>
+  </div>
+  <p style="margin-top:12px"><button onclick="runHalfLife()">احسب عمر النصف من القياسات</button></p>
+  <div id="hout"></div>
+</section>
+<footer>أداة طالب غير رسمية، من إعداد Amer Karim</footer>
+</main>
+<script src="lib.js"></script>
+<script>
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function n(v){return Number(v).toPrecision(4)}
+function runPhoto(){
+  var box=$('pout');
+  try{
+    var o=ModernCore.photoelectric(Number($('f').value),Number($('w').value));
+    var row='';
+    if(o.emits){
+      row='<tr><th>أقصى طاقة حركة KEmax</th><td class="num">'+n(o.keMaxEv)+' eV</td></tr>'
+        +'<tr><th>جهد الإيقاف</th><td class="num">'+n(o.stoppingVoltage)+' V</td></tr>';
+    }else{
+      row='<tr><th>النتيجة</th><td>لا يحدث انبعاث إلكترونات: طاقة الفوتون أقل من دالة الشغل</td></tr>';
+    }
+    box.innerHTML='<table>'
+      +'<tr><th>طاقة الفوتون hf</th><td class="num">'+n(o.hfEv)+' eV</td></tr>'
+      +'<tr><th>دالة الشغل W</th><td class="num">'+n(o.workEv)+' eV</td></tr>'
+      +row
+      +'<tr><th>تردد العتبة f0</th><td class="num">'+n(o.thresholdHz)+' Hz</td></tr>'
+      +'<tr><th>طول موجة العتبة λ0</th><td class="num">'+n(o.thresholdNm)+' nm</td></tr>'
+      +'</table><p class="hint">KEmax = hf − W. لا يخرج إلكترون إلا إذا كانت طاقة الفوتون أكبر من دالة الشغل، وشدة الضوء تغير عدد الإلكترونات لا طاقتها.</p>';
+  }catch(e){box.innerHTML='<p class="err">'+esc(e.message)+'</p>'}
+}
+function runPhoton(){
+  var box=$('phout');
+  try{
+    var lam=Number($('lam').value);
+    var e=ModernCore.photonEnergyFromWavelengthEv(lam);
+    var f=ModernCore.photonFrequency(lam);
+    box.innerHTML='<table>'
+      +'<tr><th>الطاقة</th><td class="num">'+n(e)+' eV</td></tr>'
+      +'<tr><th>الطاقة بالجول</th><td class="num">'+n(e*1.602176634e-19)+' J</td></tr>'
+      +'<tr><th>التردد</th><td class="num">'+n(f)+' Hz</td></tr>'
+      +'<tr><th>المنطقة</th><td>'+region(lam)+'</td></tr>'
+      +'</table><p class="hint">E = hc/λ. العلاقة عكسية: كلما زاد الطول الموجي قلت الطاقة.</p>';
+  }catch(e){box.innerHTML='<p class="err">'+esc(e.message)+'</p>'}
+}
+function region(lam){
+  if(!(lam>0)) return '';
+  if(lam<10) return 'أشعة سينية أو جاما';
+  if(lam<380) return 'فوق بنفسجي';
+  if(lam<=700) return 'ضوء مرئي';
+  if(lam<=1e6) return 'تحت أحمر';
+  return 'موجات راديوية';
+}
+function runBroglie(){
+  var box=$('bout');
+  try{
+    var k=$('kind').value,v=Number($('v').value),lam;
+    if(k==='e') lam=ModernCore.electronWavelength(v);
+    else if(k==='p') lam=ModernCore.deBroglie(1.67262192e-27,v);
+    else lam=ModernCore.deBroglie(Number($('m').value),v);
+    box.innerHTML='<table>'
+      +'<tr><th>طول موجة دي برولي λ</th><td class="num">'+n(lam)+' m</td></tr>'
+      +'<tr><th>بالنانومتر</th><td class="num">'+n(lam*1e9)+' nm</td></tr>'
+      +'</table><p class="hint">λ = h / (m v). للجسيمات الكبيرة الطول الموجي صغير جدًا فلا نلاحظ طبيعتها الموجية.</p>';
+  }catch(e){box.innerHTML='<p class="err">'+esc(e.message)+'</p>'}
+}
+function runDecay(){
+  var box=$('dout');
+  try{
+    var o=ModernCore.decay(Number($('n0').value),Number($('t12').value),Number($('t').value));
+    box.innerHTML='<table>'
+      +'<tr><th>المتبقي N</th><td class="num">'+n(o.remaining)+'</td></tr>'
+      +'<tr><th>ما تحلل</th><td class="num">'+n(o.decayed)+'</td></tr>'
+      +'<tr><th>عدد أنصاف العمر</th><td class="num">'+n(o.halfLives)+'</td></tr>'
+      +'<tr><th>النسبة المتبقية</th><td class="num">'+n(o.fraction*100)+' %</td></tr>'
+      +'</table><p class="hint">N = N0 (1/2)^(t/T). بعد كل عمر نصف يتبقى نصف الكمية.</p>';
+  }catch(e){box.innerHTML='<p class="err">'+esc(e.message)+'</p>'}
+}
+function runHalfLife(){
+  var box=$('hout');
+  try{
+    var T=ModernCore.halfLifeFromCounts(Number($('na').value),Number($('nb').value),Number($('tt').value));
+    box.innerHTML='<table>'
+      +'<tr><th>عمر النصف T</th><td class="num">'+n(T)+' سنة</td></tr>'
+      +'</table><p class="hint">T = t ln2 / ln(N0/N). لازم يكون N أصغر من N0.</p>';
+  }catch(e){box.innerHTML='<p class="err">'+esc(e.message)+'</p>'}
+}
+runPhoto();runPhoton();runBroglie();runDecay();runHalfLife();
+</script>
+</html>
