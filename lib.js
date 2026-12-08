@@ -8,12 +8,12 @@
 
   function pos(v, name) {
     var n = Number(v);
-    if (!isFinite(n) || n <= 0) throw new Error('القيمة ' + name + ' لازم تكون أكبر من صفر');
+    if (!isFinite(n) || n <= 0) throw new Error(name + ': لازم يكون أكبر من صفر');
     return n;
   }
   function real(v, name) {
     var n = Number(v);
-    if (!isFinite(n)) throw new Error('القيمة ' + name + ' مش رقم');
+    if (!isFinite(n)) throw new Error(name + ': مش رقم صحيح');
     return n;
   }
 
@@ -59,6 +59,7 @@
 
   function halfLifeFromCounts(n0, nt, time) {
     n0 = pos(n0, 'N0'); nt = pos(nt, 'N'); time = pos(time, 't');
+    if (nt >= n0) throw new Error('N لازم يكون أصغر من N0');
     return time * Math.LN2 / Math.log(n0 / nt);
   }
 
