@@ -44,6 +44,8 @@ a.throws(() => P.photoelectric(0, 2));
 a.throws(() => P.photoelectric(1e15, 0));
 a.throws(() => P.decay(100, 0, 5));
 a.throws(() => P.decay(100, 10, -1));
+a.throws(() => P.halfLifeFromCounts(100, 800, 15));
+a.throws(() => P.halfLifeFromCounts(100, 100, 15));
 
 // random: decay never goes negative, halving is consistent, photon energy scales
 let seed = 88;
