@@ -1,0 +1,12 @@
+{
+  "name": "amer-karim-modern-physics-calculator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Photoelectric effect, de Broglie wavelength and radioactive decay for Thanawiya physics, by Amer Karim",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT",
+  "author": "Amer Karim"
+}
